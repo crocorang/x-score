@@ -105,14 +105,25 @@
       border-radius: 2px;
     }
 
+    main p a {
+      color: var(--accent);
+      font-weight: 650;
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+    main p a:hover,
+    main p a:focus-visible { color: var(--accent-hover); }
+
     main {
       padding-bottom: 4.5rem;
     }
 
-    h1, h2, h3 {
+    h1, h2, h3, h4 {
       line-height: 1.15;
       scroll-margin-top: 1.25rem;
     }
+
+    #try { scroll-margin-top: 1.25rem; }
 
     h1 {
       margin: 2.25rem 0 1rem;
@@ -147,9 +158,62 @@
       text-decoration: none;
       touch-action: manipulation;
     }
+    button.btn {
+      font: inherit;
+      cursor: pointer;
+      border: 0;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
     .btn:focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 3px;
+    }
+
+    .actions-compact {
+      margin-bottom: 1.1rem;
+    }
+
+    code {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.95em;
+      color: var(--text);
+    }
+
+    .prompt-box {
+      margin: 1rem 0 0;
+      max-width: 46rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .prompt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 0.9rem;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .copy-status {
+      color: var(--accent);
+      font-weight: 650;
+      min-height: 1.25em;
+    }
+
+    #short-prompt {
+      margin: 0;
+      padding: 0.9rem 1rem 1.1rem;
+      max-height: calc(2rem + 11 * 1.5em);
+      overflow: auto;
+      color: var(--text);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     .btn-primary {
@@ -368,11 +432,42 @@
 
     <main id="main">
       <h1>A fun but honest 0 to 100 score card for any public X account</h1>
-      <p class="lead">It scores eight categories from the profile and about 25 recent posts, adds them to an overall score, and draws a 1200 by 675 image card. You run a prompt and a small Python renderer yourself. This repository is not a live service.</p>
+      <p class="lead">It scores eight categories from the profile and about 25 recent posts, adds them to an overall score, and draws a 1200 by 675 image card. Open the X Score template in Grok Bot, or copy the short prompt and paste it into Grok. This repository is not a live service.</p>
       <p class="actions">
-        <a class="btn btn-primary" href="https://github.com/crocorang/x-score">View the repository</a>
-        <a class="btn btn-secondary" href="https://github.com/crocorang/x-score#use-the-prompt">Read the setup steps</a>
+        <a class="btn btn-primary" href="#try">Try it</a>
+        <a class="btn btn-secondary" href="https://github.com/crocorang/x-score">View the repository</a>
       </p>
+
+      <section id="try" aria-labelledby="try-title">
+        <h2 id="try-title">Try it</h2>
+        <p>Open the X Score template in Grok Bot and give it a public account to score.</p>
+        <p class="actions actions-compact">
+          <a class="btn btn-primary" href="https://x.ai/bot/rOLfgjEovpDiHiG4sBBoo">Open the X Score template</a>
+        </p>
+        <p>Or copy the short prompt below and paste it into Grok as one message. Replace <code translate="no">@HANDLE</code> with any public @handle.</p>
+        <div class="prompt-box">
+          <div class="prompt-toolbar">
+            <button type="button" class="btn btn-secondary" id="copy-prompt">Copy prompt</button>
+            <span id="copy-status" class="copy-status" aria-live="polite"></span>
+          </div>
+          <pre id="short-prompt" translate="no"># X Score: copy-paste prompt for Grok
+
+Replace @HANDLE with the account to score. Fits in one X post plus two replies (each part under 280 characters). To use it in Grok, paste all three parts together as one message.
+
+## Part 1 (post)
+
+Score @HANDLE like X Score, using only real data from its profile and last ~25 original posts (say if data is thin). Rate /10: Profile &amp; authority, Consistency, Reach (views vs followers, top post), Engagement rate, Shares &amp; saves, Content &amp; media, Niche, Community (replies).
+
+## Part 2 (reply)
+
+Overall = sum/80×100. Archetype, first match: all ≥8 Main Character; Consistency ≤3 Ghost; mostly promo posts Shill Merchant; &lt;5K followers &amp; Engagement ≥7 Rising Rookie; else top score (ties in this order): Community Reply Guy Royalty, Reach Viral Sniper,
+
+## Part 3 (reply)
+
+Shares Hype Engine (saves lead: Data Drop), Engagement Silent Alpha, Niche Sensei, Content Thread Machine, Consistency Grinder. Add 3 strengths, 3 fixes with real numbers. Playful; judge the account, not the person. End: "My X scored NN/100 on X Score. Archetype: … What's yours?"
+</pre>
+        </div>
+      </section>
 
       <figure class="sample">
         <a class="card-link" href="sample_card.png">
@@ -428,7 +523,7 @@
 
       <section aria-labelledby="tools">
         <h2 id="tools">Prompt and renderer</h2>
-        <p>The short prompt is a copy-paste brief for Grok, sized to fit one X post plus two replies. The full specification covers the data reads, the metrics, the scoring, the archetype rules, and the text card template.</p>
+        <p>The short prompt is a copy-paste brief for Grok, sized to fit one X post plus two replies. You can copy it from the <a href="#try">Try it</a> section. The full specification covers the data reads, the metrics, the scoring, the archetype rules, and the text card template.</p>
         <p><span translate="no">render_card.py</span> draws the 1200 by 675 image card with Python 3 and Pillow.</p>
         <h3 id="archetypes">The 12 archetypes</h3>
         <p>These names come from the fixed rules in the repository. The sample card shows <span translate="no">The Grinder</span>.</p>
@@ -476,5 +571,65 @@
     </footer>
   </div>
   <div class="bar" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("copy-prompt");
+      var src = document.getElementById("short-prompt");
+      var status = document.getElementById("copy-status");
+      if (!btn || !src || !status) return;
+      var timer;
+      var label = "Copy prompt";
+      function setCopied(ok, message) {
+        window.clearTimeout(timer);
+        status.textContent = message;
+        if (ok) btn.textContent = "Copied";
+        timer = window.setTimeout(function () {
+          status.textContent = "";
+          btn.textContent = label;
+        }, 2000);
+      }
+      function fallbackCopy(text) {
+        var range = document.createRange();
+        range.selectNodeContents(src);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        if (!ok) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "0";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try { ok = document.execCommand("copy"); } catch (e2) {}
+          document.body.removeChild(ta);
+        }
+        return ok;
+      }
+      src.setAttribute("tabindex", "-1");
+      btn.addEventListener("click", function () {
+        var text = src.textContent;
+        try { src.focus({ preventScroll: true }); } catch (e) { try { src.focus(); } catch (e2) {} }
+
+        function succeed() { setCopied(true, "Copied"); }
+        function fail() { setCopied(false, "Select the text below and copy it"); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(succeed).catch(function () {
+            if (fallbackCopy(text)) succeed(); else fail();
+          });
+        } else if (fallbackCopy(text)) {
+          succeed();
+        } else {
+          fail();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
