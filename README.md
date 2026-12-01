@@ -1,5 +1,8 @@
 # x-score
 
+**Live site:** [crocorang.github.io/x-score](https://crocorang.github.io/x-score/)  
+**Try it free:** [X Score Grok Bot template](https://x.ai/bot/rOLfgjEovpDiHiG4sBBoo)
+
 A fun 0 to 100 score card for any public X account, plus the prompts that produce it and the script that draws the image.
 
 It scores 8 categories out of 10 (profile and authority, consistency, reach, engagement rate, shares and saves, content and media, niche clarity, community), adds them up to an overall score, and assigns one of 12 archetypes from fixed rules (never random). Everything is computed from real public data: the profile and about 25 recent posts.
