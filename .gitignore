@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+# generated cards (the committed sample lives in examples/)
+/xscore_*.png
+/card.json
+.DS_Store
