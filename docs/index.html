@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0E0E13">
+  <meta name="description" content="X Score is a fun but honest 0 to 100 score card for any public X account. Eight categories, a copy-paste prompt, and a Pillow script that draws the card. This repository is not a live service.">
+  <title>X Score: a 0 to 100 score card for any public X account</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #0E0E13;
+      --surface: #16161E;
+      --border: #2A2A36;
+      --text: #F4F4F7;
+      --muted: #B8B8C6;
+      --accent: #F0A35A;
+      --accent-hover: #F8C089;
+      --btn-text: #16110A;
+      --focus: #F8C089;
+      --bar: #B45309;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      color-scheme: dark;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Helvetica, Arial, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    .skip {
+      position: absolute;
+      left: 1rem;
+      top: 1rem;
+      z-index: 10;
+      padding: 0.6rem 1rem;
+      background: var(--accent);
+      color: var(--btn-text);
+      font-weight: 650;
+      text-decoration: none;
+      border-radius: 6px;
+      transform: translateY(-160%);
+    }
+    .skip:focus,
+    .skip:focus-visible {
+      transform: none;
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .bar {
+      height: 10px;
+      background: var(--bar);
+    }
+
+    .wrap {
+      width: min(1040px, calc(100% - 2.5rem));
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem 0;
+    }
+
+    .wordmark {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .wordmark:hover,
+    .wordmark:focus-visible { color: var(--text); }
+
+    nav a {
+      color: var(--accent);
+      font-weight: 650;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+    nav a:hover,
+    nav a:focus-visible { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 0.18em; }
+
+    a:focus-visible,
+    .wordmark:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    main {
+      padding-bottom: 4.5rem;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.15;
+      scroll-margin-top: 1.25rem;
+    }
+
+    h1 {
+      margin: 2.25rem 0 1rem;
+      max-width: 13.5em;
+      font-size: clamp(2.15rem, 4.6vw, 3.5rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+    }
+
+    .lead {
+      max-width: 38rem;
+      margin: 0 0 1.75rem;
+      color: var(--muted);
+      font-size: 1.125rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      margin: 0 0 3rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.75rem;
+      padding: 0.55rem 1.15rem;
+      border-radius: 8px;
+      font-weight: 650;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+    .btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--btn-text);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus-visible {
+      background: var(--accent-hover);
+      color: #000;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      box-shadow: inset 0 0 0 1.5px var(--border);
+    }
+    .btn-secondary:hover,
+    .btn-secondary:focus-visible {
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+      color: var(--accent-hover);
+    }
+
+    figure {
+      margin: 0 0 3.75rem;
+    }
+
+    figure .card-link {
+      display: block;
+      text-decoration: none;
+    }
+    figure .card-link:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      background: #0E0E13;
+    }
+
+    figcaption {
+      margin-top: 0.75rem;
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+
+    .small-hint { display: none; }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.5rem, 2.4vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      margin: 1.75rem 0 0.75rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    h4 {
+      margin: 0 0 0.35rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .section-lead,
+    p {
+      margin: 0 0 1.1rem;
+      max-width: 42rem;
+      color: var(--muted);
+    }
+
+    section {
+      margin-bottom: 3.5rem;
+    }
+
+    .cats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem 1.25rem;
+      margin: 1.25rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cats li {
+      margin: 0;
+      padding: 0.95rem 1rem 0.95rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--bar);
+      min-width: 0;
+    }
+
+    .cats h4 { color: var(--text); }
+    .cats p {
+      margin: 0;
+      max-width: none;
+      font-size: 0.95rem;
+    }
+
+    .archetypes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .archetypes li {
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text);
+      font-size: 0.875rem;
+    }
+
+    .files {
+      margin: 1rem 0 1.25rem;
+      padding: 0;
+      max-width: 42rem;
+    }
+
+    .files dt {
+      margin: 0.9rem 0 0.15rem;
+      color: var(--text);
+      font-weight: 650;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+    }
+    .files dd {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .note {
+      margin: 1.5rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      justify-content: space-between;
+      padding: 1.25rem 0 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+
+    footer p { margin: 0; }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+    footer a:hover,
+    footer a:focus-visible {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+
+    @media (max-width: 640px) {
+      .wrap { width: min(1040px, calc(100% - 1.75rem)); }
+      header { padding: 1rem 0; }
+      h1 { margin-top: 1.5rem; max-width: none; }
+      .cats { grid-template-columns: 1fr; }
+      .lead { font-size: 1.05rem; }
+      footer { flex-direction: column; }
+    }
+
+    /* Keep the 1200x675 sample readable on small screens. */
+    @media (max-width: 800px) {
+      figure.sample {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+      }
+      figure.sample img {
+        width: 720px;
+        max-width: none;
+        height: auto;
+      }
+      .small-hint { display: inline; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="bar" aria-hidden="true"></div>
+  <div class="wrap">
+    <header>
+      <a class="wordmark" href="#main" translate="no">X Score</a>
+      <nav aria-label="Repository">
+        <a href="https://github.com/crocorang/x-score">View the repository</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <h1>A fun but honest 0 to 100 score card for any public X account</h1>
+      <p class="lead">It scores eight categories from the profile and about 25 recent posts, adds them to an overall score, and draws a 1200 by 675 image card. You run a prompt and a small Python renderer yourself. This repository is not a live service.</p>
+      <p class="actions">
+        <a class="btn btn-primary" href="https://github.com/crocorang/x-score">View the repository</a>
+        <a class="btn btn-secondary" href="https://github.com/crocorang/x-score#use-the-prompt">Read the setup steps</a>
+      </p>
+
+      <figure class="sample">
+        <a class="card-link" href="sample_card.png">
+          <img
+            src="sample_card.png"
+            alt="Sample X Score card for the fictional account @example_user. Overall score 68 out of 100, archetype The Grinder, with eight category bars from Profile and authority through Community. The focus line is Shares and saves at 4 out of 10."
+            width="1200"
+            height="675">
+        </a>
+        <figcaption>Sample card for the fictional account <span translate="no">@example_user</span>, rendered from the example included in the repository.<span class="small-hint"> On a small screen, scroll sideways to see the full card, or open the image.</span></figcaption>
+      </figure>
+
+      <section aria-labelledby="how">
+        <h2 id="how">How it works</h2>
+        <p class="section-lead">Scores come from real public data only. Each category is rated out of 10. The overall score is the sum divided by 80, times 100, then rounded. Fixed rules then assign one of 12 archetypes. The first matching rule wins; nothing is chosen at random.</p>
+
+        <h3 id="categories">The eight categories</h3>
+        <ul class="cats">
+          <li>
+            <h4 translate="no">Profile &amp; authority</h4>
+            <p>Clear bio, real profile photo, banner, pinned post, follower ratio, and listed count.</p>
+          </li>
+          <li>
+            <h4 translate="no">Consistency</h4>
+            <p>Posting frequency and gaps, from daily to rare.</p>
+          </li>
+          <li>
+            <h4 translate="no">Reach</h4>
+            <p>Average views versus followers, and whether a top post breaks out from the median.</p>
+          </li>
+          <li>
+            <h4 translate="no">Engagement rate</h4>
+            <p>Likes plus replies, divided by views.</p>
+          </li>
+          <li>
+            <h4 translate="no">Shares &amp; saves</h4>
+            <p>Reposts, quotes, and bookmarks, divided by views. This is what spreads a post.</p>
+          </li>
+          <li>
+            <h4 translate="no">Content &amp; media</h4>
+            <p>Hooks, concrete numbers, formats, photo or video use, and original posts versus promo or quote posts.</p>
+          </li>
+          <li>
+            <h4 translate="no">Niche clarity</h4>
+            <p>Whether it is obvious in seconds what the account is about.</p>
+          </li>
+          <li>
+            <h4 translate="no">Community</h4>
+            <p>How much the account replies and keeps conversations going.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="tools">
+        <h2 id="tools">Prompt and renderer</h2>
+        <p>The short prompt is a copy-paste brief for Grok, sized to fit one X post plus two replies. The full specification covers the data reads, the metrics, the scoring, the archetype rules, and the text card template.</p>
+        <p><span translate="no">render_card.py</span> draws the 1200 by 675 image card with Python 3 and Pillow.</p>
+        <h3 id="archetypes">The 12 archetypes</h3>
+        <p>These names come from the fixed rules in the repository. The sample card shows <span translate="no">The Grinder</span>.</p>
+        <ul class="archetypes">
+          <li translate="no">Main Character</li>
+          <li translate="no">Ghost</li>
+          <li translate="no">Shill Merchant</li>
+          <li translate="no">Rising Rookie</li>
+          <li translate="no">Reply Guy Royalty</li>
+          <li translate="no">Viral Sniper</li>
+          <li translate="no">Hype Engine</li>
+          <li translate="no">Data Drop</li>
+          <li translate="no">Silent Alpha</li>
+          <li translate="no">Niche Sensei</li>
+          <li translate="no">Thread Machine</li>
+          <li translate="no">Grinder</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="files">
+        <h2 id="files">What is in the repository</h2>
+        <p>The repository holds the instructions and the renderer. It does not host a scoring bot.</p>
+        <dl class="files">
+          <dt translate="no">prompts/short-prompt.md</dt>
+          <dd>Copy-paste prompt for Grok.</dd>
+          <dt translate="no">prompts/full-spec.md</dt>
+          <dd>The complete specification.</dd>
+          <dt translate="no">render_card.py</dt>
+          <dd>Draws the image card (Python 3 and Pillow).</dd>
+          <dt translate="no">examples/</dt>
+          <dd>A made-up sample account and the card rendered from it.</dd>
+        </dl>
+        <p>Open the README for the exact steps to use the prompt and render a card.</p>
+        <p class="actions">
+          <a class="btn btn-primary" href="https://github.com/crocorang/x-score">View the repository</a>
+          <a class="btn btn-secondary" href="https://github.com/crocorang/x-score#use-the-prompt">Read the setup steps</a>
+        </p>
+        <p class="note">Score the account, not the person. Keep it playful.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>MIT License</p>
+      <p><a href="https://github.com/crocorang/x-score">github.com/crocorang/x-score</a></p>
+    </footer>
+  </div>
+  <div class="bar" aria-hidden="true"></div>
+</body>
+</html>
