@@ -24,6 +24,7 @@ g.rectangle([0, 0, W, 10], fill=acc); g.rectangle([0, H-10, W, H], fill=acc)
 ax = 60
 if d.get("avatar_url"):
     try:
+        if not d["avatar_url"].lower().startswith(("http://", "https://")): raise ValueError("avatar_url must be http(s)")
         raw = None
         for u in (d["avatar_url"].replace("_normal.", "_400x400."), d["avatar_url"]):
             for _ in range(2):
