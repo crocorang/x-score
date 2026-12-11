@@ -46,7 +46,12 @@ f2 = font(28, False); w = g.textlength("/ 100", font=f2); g.text((cx-w/2, cy+45)
 f3 = font(34); w = g.textlength(d["archetype"].upper(), font=f3)
 g.text((cx-w/2, 505), d["archetype"].upper(), font=f3, fill=acc)
 if d.get("reason"):
-    f4 = font(22, False); w = g.textlength(d["reason"], font=f4); g.text((cx-w/2, 555), d["reason"], font=f4, fill="#B5B5C3")
+    # keep the reason inside the left panel (it must not run into the score bars at x=500)
+    reason, rs = d["reason"], 22
+    while rs > 16 and g.textlength(reason, font=font(rs, False)) > 420: rs -= 1
+    f4 = font(rs, False)
+    while len(reason) > 1 and g.textlength(reason, font=f4) > 420: reason = reason[:-2].rstrip() + "\u2026"
+    w = g.textlength(reason, font=f4); g.text((cx-w/2, 555), reason, font=f4, fill="#B5B5C3")
 lo = min(CATS, key=lambda c: d["scores"][c])
 fl, ft = "FOCUS  ", f"{lo} {d['scores'][lo]}/10"
 f5, f6 = font(22), font(22, False); w = g.textlength(fl, font=f5) + g.textlength(ft, font=f6)
