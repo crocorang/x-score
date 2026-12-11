@@ -60,4 +60,4 @@ Score the account, not the person. Keep it playful. The prompts never post, like
 
 ## License
 
-MIT, see `LICENSE`. The copyright line is year-only; set the name you want before you publish.
+MIT, see `LICENSE`.
