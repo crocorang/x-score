@@ -450,7 +450,7 @@
             <button type="button" class="btn btn-secondary" id="copy-prompt">Copy prompt</button>
             <span id="copy-status" class="copy-status" aria-live="polite"></span>
           </div>
-          <pre id="short-prompt" translate="no"># X Score: copy-paste prompt for Grok
+          <pre id="short-prompt" translate="no" tabindex="0" role="region" aria-label="Short prompt text"># X Score: copy-paste prompt for Grok
 
 Replace @HANDLE with the account to score. Fits in one X post plus two replies (each part under 280 characters). To use it in Grok, paste all three parts together as one message.
 
@@ -612,7 +612,6 @@ Shares Hype Engine (saves lead: Data Drop), Engagement Silent Alpha, Niche Sense
         }
         return ok;
       }
-      src.setAttribute("tabindex", "-1");
       btn.addEventListener("click", function () {
         var text = src.textContent;
         try { src.focus({ preventScroll: true }); } catch (e) { try { src.focus(); } catch (e2) {} }
