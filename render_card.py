@@ -15,6 +15,7 @@ def font(size, bold=True):
             return f
         except Exception: continue
     return ImageFont.load_default()
+if len(sys.argv) != 3: sys.exit("usage: python3 render_card.py card.json out.png")
 d = json.load(open(sys.argv[1]))
 k = d["archetype"].upper(); acc = COL.get(k) or COL.get("THE " + k) or "#A855F7"
 W, H = 1200, 675
