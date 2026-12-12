@@ -58,6 +58,8 @@ The FOCUS pill is chosen automatically from the lowest score. Fonts: Inter if in
 
 Score the account, not the person. Keep it playful. The prompts never post, like, follow or DM anything on anyone's behalf.
 
+Built by [Sennin](https://sennin.me). More crypto tools: [Sennin Terminal](https://terminal.sennin.me).
+
 ## License
 
 MIT, see `LICENSE`.
